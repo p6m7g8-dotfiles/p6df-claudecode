@@ -38,8 +38,11 @@ via `profile::on` / `profile::off`.
 ##### p6df-claudecode/init.zsh
 
 - `p6df::modules::claudecode::aliases::init()`
+- `p6df::modules::claudecode::cat(file)`
+  - Args:
+    - file
 - `p6df::modules::claudecode::deps()`
-- `p6df::modules::claudecode::external::brew()`
+- `p6df::modules::claudecode::external::brews()`
 - `p6df::modules::claudecode::init(_module, dir)`
   - Args:
     - _module
@@ -50,18 +53,19 @@ via `profile::on` / `profile::off`.
     - profile
     - OPTIONAL token - []
 - `p6df::modules::claudecode::vscodes::config()`
-- `str str = p6df::modules::claudecode::prompt::mod()`
+- `p6df::modules::claudecode::xargs()`
+- `str str = p6df::modules::claudecode::prompt::context()`
 
 ## Hierarchy
 
 ```text
 .
 ├── init.zsh
-├── lib
 ├── README.md
-└── share
+└── t
+    └── init.sh
 
-3 directories, 2 files
+1 directory, 3 files
 ```
 
 ## Author
