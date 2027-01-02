@@ -52,20 +52,56 @@ p6df::modules::claudecode::init() {
 ######################################################################
 #<
 #
-# Function: p6df::modules::claudecode::external::brew()
+# Function: p6df::modules::claudecode::external::brews()
 #
 #>
 ######################################################################
-p6df::modules::claudecode::external::brew() {
+p6df::modules::claudecode::external::brews() {
 
-  p6df::core::homebrew::cli::brew::install install claude-cmd
-  p6df::core::homebrew::cli::brew::install install claude-code-templates
-  p6df::core::homebrew::cli::brew::install install claude-hooks
+  p6df::core::homebrew::cli::brew::install claude-cmd
+  p6df::core::homebrew::cli::brew::install claude-code-templates
+  p6df::core::homebrew::cli::brew::install claude-hooks
 
-  p6df::core::homebrew::cli::brew::install install --cask claude
-  p6df::core::homebrew::cli::brew::install install --cask claude-code
+  p6df::core::homebrew::cli::brew::install --cask claude
+  p6df::core::homebrew::cli::brew::install --cask claude-code
 
   p6_return_void
+}
+
+######################################################################
+#<
+#
+# Function: p6df::modules::claudecode::cat(file)
+#
+#  Args:
+#	file - prompt file, fed to claude --print on stdin
+#
+#>
+######################################################################
+p6df::modules::claudecode::cat() {
+  local file="$1"
+
+  if p6_string_blank "$file" || [ ! -r "$file" ]; then
+    p6_error "claudecode::cat: need a readable file, got '$file'"
+    return 1
+  fi
+
+  claude --print <"$file"
+}
+
+######################################################################
+#<
+#
+# Function: p6df::modules::claudecode::xargs()
+#
+#>
+######################################################################
+p6df::modules::claudecode::xargs() {
+
+  local line
+  while IFS= read -r line; do
+    claude --print "$line" </dev/null
+  done
 }
 
 ######################################################################
@@ -97,8 +133,8 @@ p6df::modules::claudecode::aliases::init() {
   p6_alias "clvv" "CLAUDE_DEBUG=1 CLAUDE_VERBOSE=1 claude"
 
   # piping / unix-style usage
-  p6_alias "clx" 'xargs -I{} claude --print <<< "{}"'
-  p6_alias "clcat" "claude --print <"
+  p6_alias "clx" "p6df::modules::claudecode::xargs"
+  p6_alias "clcat" "p6df::modules::claudecode::cat"
 
   # config / env inspection
   p6_alias "clenv" 'env | p6_filter_row_select_icase "claude"'
@@ -109,7 +145,7 @@ p6df::modules::claudecode::aliases::init() {
 ######################################################################
 #<
 #
-# Function: str str = p6df::modules::claudecode::prompt::mod()
+# Function: str str = p6df::modules::claudecode::prompt::context()
 #
 #  Returns:
 #	str - str
@@ -117,7 +153,7 @@ p6df::modules::claudecode::aliases::init() {
 #  Environment:	 CLAUDE_CODE_OAUTH_TOKEN P6_DFZ_PROFILE_CLAUDE
 #>
 ######################################################################
-p6df::modules::claudecode::prompt::mod() {
+p6df::modules::claudecode::prompt::context() {
 
   local str
   if p6_string_blank_NOT "$P6_DFZ_PROFILE_CLAUDE"; then
